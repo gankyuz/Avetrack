@@ -19,7 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 class CadastroLoteUseCaseTest {
-
+	// Testa RF04 - Cadastro de lotes no sistema
     @Mock
     private LoteRepository loteRepository;
 
@@ -32,7 +32,9 @@ class CadastroLoteUseCaseTest {
 
     @Test
     void testCadastroLoteComSucesso() {
-        // Arrange
+        // Testa cadastro de lote com sucesso (Green)
+		
+		// Arrange
         UUID origemId = UUID.randomUUID();
         UUID instalacaoId = UUID.randomUUID();
         LocalDate dataEntrada = LocalDate.of(2025, 3, 1);
@@ -55,7 +57,9 @@ class CadastroLoteUseCaseTest {
         assertThat(resultado.getEspecie()).isEqualTo("Frango");
         assertThat(resultado.getRaca()).isEqualTo("Cobb");
         assertThat(resultado.getQuantidadeInicial()).isEqualTo(1000);
-        assertThat(resultado.getCodigo()).startsWith("LOT-");
+        
+		// RN04
+		assertThat(resultado.getCodigo()).startsWith("LOT-");
 
         verify(loteRepository).save(captor.capture());
         assertThat(captor.getValue().getEspecie()).isEqualTo("Frango");
@@ -63,6 +67,8 @@ class CadastroLoteUseCaseTest {
 
     @Test
     void testCodigoLoteEhAutoGerado() {
+		// RN04
+
         // Arrange
         UUID origemId = UUID.randomUUID();
         UUID instalacaoId = UUID.randomUUID();
