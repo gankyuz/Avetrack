@@ -25,6 +25,7 @@ import com.avetrack.port.UsuarioRepository;
 
 @ExtendWith(MockitoExtension.class)
 class AutenticacaoUseCaseTest {
+	// Testa RF01 - Autenticacao de usuarios no sistema
 
     @Mock
     private UsuarioRepository usuarioRepository;
@@ -42,7 +43,8 @@ class AutenticacaoUseCaseTest {
         useCase = new AutenticacaoUseCase(usuarioRepository, passwordEncoder, sessionGateway);
     }
 
-    @Test
+    // Testa com sucesso autenticação (Green)
+	@Test
     void deveAutenticarUsuarioERedirecionarParaPainelDoPerfil() {
         // Arrange
         Usuario usuario = new Usuario(
@@ -67,8 +69,34 @@ class AutenticacaoUseCaseTest {
         verify(sessionGateway).abrirSessao(usuario);
     }
 
-    
+	// Testa com falha autenticação (Green)
+	@Test
+    void deveFalharAutenticarUsuarioERedirecionarParaPainelDoPerfil() {
+        // Arrange
+        Usuario usuario = new Usuario(
+                "Mykael Bruno",
+                "mykael",
+                "hash",
+                PerfilAcesso.GESTOR);
+        Instant instante = Instant.parse("2025-03-01T10:00:00Z");
 
+        when(usuarioRepository.findByLogin("mykael")).thenReturn(Optional.of(usuario));
+        when(passwordEncoder.matches("senhaCorreta", "hash")).thenReturn(true);
+        when(usuarioRepository.save(any(Usuario.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(sessionGateway.abrirSessao(usuario)).thenReturn("token-123");
+
+        // Act
+        AuthenticationResult result = useCase.autenticar("mykael", "senhaErrada", instante);
+
+        // Assert
+        assertThat(result.getUsuario().getNomeCompleto()).isEqualTo("Mykael Bruno");
+        assertThat(result.getPainelDestino()).isEqualTo("/painel/gestor");
+        assertThat(result.getTokenSessao()).isEqualTo("token-123");
+        verify(sessionGateway).abrirSessao(usuario);
+    }
+
+    
+	// Testa falha de autenticação (Red)
     @Test
     void naoDeveAutenticarUsuarioERedirecionarParaPainelDoPerfil() {
         // Arrange
@@ -83,6 +111,7 @@ class AutenticacaoUseCaseTest {
         when(passwordEncoder.matches("senhaErrada", "hash")).thenReturn(false);
 
         // Act / Assert
+		// Aqui é Act e Assert juntos, pois estamos testando a exceção lançada
         assertThatThrownBy(() -> useCase.autenticar("mykael", "senhaErrada", instante))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Usuário ou senha inválidos");
@@ -92,7 +121,9 @@ class AutenticacaoUseCaseTest {
         verify(sessionGateway, never()).abrirSessao(any(Usuario.class));
     }
 
-    @Test
+    // Testa bloqueio de login após 5 tentativas falhas consecutivas (Green)
+	// RN03
+	@Test
     void deveBloquearLoginAposCincoTentativasFalhasConsecutivas() {
         // Arrange
         Usuario usuario = new Usuario(
@@ -121,6 +152,7 @@ class AutenticacaoUseCaseTest {
         verify(sessionGateway, never()).abrirSessao(any(Usuario.class));
     }
 
+	// Testa expiração de sessão após inatividade de 30 minutos (Green)
     @Test
     void deveConsiderarSessaoExpiradaAposInatividadeDeTrintaMinutos() {
         // Arrange

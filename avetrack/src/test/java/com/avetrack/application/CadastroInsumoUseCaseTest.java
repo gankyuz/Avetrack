@@ -17,7 +17,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 class CadastroInsumoUseCaseTest {
-
+	// Testa RF07 - Cadastro de insumos no sistema
     @Mock
     private InsumoRepository insumoRepository;
 
@@ -30,6 +30,8 @@ class CadastroInsumoUseCaseTest {
 
     @Test
     void testCadastroInsumoComSucesso() {
+		// Testa cadastro de insumo com sucesso (Green)
+
         // Arrange
         when(insumoRepository.existsByNomeAndCategoria("Ração", "Alimento"))
                 .thenReturn(false);
@@ -51,6 +53,8 @@ class CadastroInsumoUseCaseTest {
 
     @Test
     void testRejeicaoDuplicataInsumo() {
+	// Testa rejeição de cadastro de insumo duplicado (Green)
+
         // Arrange
         when(insumoRepository.existsByNomeAndCategoria("Ração", "Alimento"))
                 .thenReturn(true);
